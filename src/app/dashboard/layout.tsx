@@ -1,10 +1,14 @@
 import { Suspense, type ReactNode } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { DashboardShell } from "@/components/layout/DashboardShell";
 import { DashboardSkeletonGrid } from "@/components/ui/Skeleton";
 import { getAuthenticatedServerContext } from "@/lib/supabase/server";
 
 async function AuthenticatedDashboard({ children }: { children: ReactNode }) {
+  // Auth validation depends on the incoming session and the current time.
+  // Keep it out of the prerendered shell when Cache Components are enabled.
+  await connection();
   const { user, configured } = await getAuthenticatedServerContext();
 
   if (!configured) {
